@@ -1,0 +1,50 @@
+namespace film
+
+fn studio(t:f32,env:Vec<u32>,side:f32) -> str {
+    let u=t
+    let transfer=side
+    let settle=0.15f32
+    let up=0.0f32
+    let pan=(1.0-2.0*side)*72.0+9.0*sin(t*1.3)
+    let now=t
+    let v=back("twilight")
+    v.push(stars(0.55*t))
+    v.push(halo(741.0,453.0+146.0*up,603.0,"#ff9369",0.9))
+    v.push(disc(741.0,453.0+146.0*up,158.0,"#ffcb7c"))
+    v.push(skyline(t,pan,up*283.0))
+    v.push("<g transform='translate(0 ${up*940.0})'><path d='M-30 -60H1630V950H-30ZM58 670H1542V141Q1542 71 1472 71H128Q58 71 58 141Z' fill-rule='evenodd' fill='#111139'/><path d='M223 66V672M1377 66V672' stroke='#251854' stroke-width='31'/><path d='M88 512L372 71H511L144 642H88ZM549 71H598L231 642H182Z' fill='#ffdef6' fill-opacity='.066'/>")
+    let wave=std.f32.max(0.0,now*50.0).to_u64()
+    let power=if wave<env.len() {env[wave].to_f32()*0.01} else {0.0}
+    v.push("<path d='M0 570H1600V908H0Z' fill='url(#mesa)'/><path d='M0 571H1600' stroke='#b272c0' stroke-width='9'/><path d='M0 653H1600V920H0Z' fill='#0b0b2b'/>")
+    for i in 0..2 {
+        let left=i==0
+        let d=if left {1.0f32} else {-1.0f32}
+        let active=if left {1.0-transfer} else {transfer}
+        let z=0.81+(0.31*active+0.029*power)*(1.0-settle)+0.19*settle
+        let x=800.0-d*455.0+0.20*pan
+        let y=553.0-216.0*z
+        let col=if left {"#69ffe7"} else {"#ffce57"}
+        let paint=if left {"url(#tealMic)"} else {"url(#coralMic)"}
+        v.push(halo(x,y,348.0,col,0.19+0.33*active))
+        v.push("<ellipse cx='$x' cy='${y+227.0*z}' rx='${147.0*z}' ry='21' fill='#150f39'/><g transform='translate($x $y) scale($z)' fill='$paint'><use href='#mic' transform='rotate(${d*(11.0+1.6*sin(t*2.7)+power*1.7)} 0 202)'/></g>")
+        let px=if left {21.0+pan*0.21} else {1574.0+pan*0.21}
+        v.push(at("fern",px,477.0,0.87,4.0*sin(u+2.0*d)))
+    }
+    v.push("<rect x='561' y='281' width='478' height='198' rx='42' fill='#432067'/><rect x='562' y='267' width='476' height='195' rx='42' fill='#141238'/><rect x='578' y='283' width='444' height='162' rx='32' fill='#090b29'/>")
+    for i in 0..35 {
+        let j=i.to_f32()-17.0
+        let x=796.0+j*11.4
+        let ix=std.f32.max(0.0,now*50.0+j*0.53).to_u64()
+        let signal=if ix<env.len() {env[ix].to_f32()} else {0.0}
+        let h=3.0+(0.4+0.26*cos(j*0.17))*signal
+        let c=if j<0.0 {"#56f8e6"} else {"#ffb35e"}
+        v.push("<rect x='$x' y='${364.0-h}' width='7' height='${h*2.0}' rx='3.5' fill='$c'/>")
+    }
+    for i in 0..6 {
+        let x=if i<3 {32.0+62.0*i.to_f32()} else {1568.0-62.0*(i.to_f32()-3.0)}
+        v.push("<rect x='${x-6.0}' y='708' width='12' height='143' rx='6' fill='#2e235e'/>")
+        v.push(at("fader",x,764.0+36.0*sin(4.0*i.to_f32()+t*0.46)+13.0*power,1.0,0.0))
+    }
+    v.push("</g>")
+    focus(v,800.0,450.0,1.05+0.016*sin(t))
+}

@@ -1,0 +1,122 @@
+namespace film
+
+fn meteor(t:f32,x:f32,y:f32) -> str {
+    if t<0.0 || t>1.0 {return ""}
+    let a=x-960.0*t
+    let h=y+316.0*t
+    let z=sin(t*3.14159)
+    "<g transform='translate($a $h) scale($z) rotate(-18)'><path d='M0 -5L325 0L0 5Z' fill='#ffbc84'/><use href='#spark' transform='scale(.67)'/></g>"
+}
+fn nebula(t:f32) -> str {
+    let v=back("void")
+    v.push("<g transform='translate(${25.0*sin(t*0.49)} 0)'><path d='M-50 600Q396 520 653 343T1680 44V153Q1118 23 684 462Q436 636 -50 748Z' fill='#8943e1' fill-opacity='.16'/><path d='M-50 558C680 642 595 20 1690 4Q1094 -42 735 244T-50 558' fill='#ab53dc' fill-opacity='.15'/></g>")
+    v.push(halo(1312.0,369.0,765.0,"#5159fd",0.48))
+    v.push(halo(271.0,577.0,642.0,"#9f35cd",0.46))
+    for k in 0..135 {
+        let j=k.to_f32()
+        let x=1690.0*frac(j*0.777813+t*0.002)-44.0
+        let y=437.0-0.42*(x-778.0)+143.0*cos(j*14.23)+43.0*sin(j*4.44)
+        v.push(disc(x,y,1.3+1.07*sin(8.7*j+t),"#bd99fc"))
+    }
+    v.push(stars(0.35*t))
+    v
+}
+
+fn look(t:f32,z:f32) -> str {
+    let v="<g transform='translate(352 647) scale($z)'>"
+    let r= -19.0+2.5*sin(2.2*t)
+    v.push(at("body",-64.0,70.0,1.15,0.0))
+    v.push(at("head",-44.0,-13.0,1.0,r))
+    v.push("<path d='M2 -48Q16 -66 30 -47' fill='none' stroke='#22184b' stroke-linecap='round' stroke-width='11'/><g transform='translate(18 -44) rotate($r)'><path d='M0 0H366' stroke='#141234' stroke-width='65' stroke-linecap='round'/><rect x='72' y='-49' width='310' height='98' rx='22' fill='#6370d7'/><rect x='96' y='-36' width='277' height='19' rx='9' fill='#84bcff'/><path d='M127 -49V49M335 -49V49' stroke='#2f225d' stroke-width='26'/><rect x='366' y='-71' width='45' height='142' rx='19' fill='#f8b53c'/><ellipse cx='410' rx='16' ry='65' fill='#94ffff'/><ellipse cx='405' rx='7' ry='50' fill='#408aab'/></g><path d='M-143 177Q-61 259 123 -44' stroke='#ff965c' fill='none' stroke-width='64' stroke-linecap='round'/><rect x='89' y='-93' width='81' height='79' rx='32' fill='#ffb975'/><path d='M180 -90L94 405M180 -90L355 399' stroke='#14163d' stroke-width='23'/><circle cx='180' cy='-90' r='32' fill='#ed6664'/></g>")
+    v
+}
+
+fn orbit(t:f32) -> str {
+    let v=nebula(t)
+    let reveal=ease(t,0.0,2.1)
+    let pull=ease(t,3.35,4.76)
+    let x=741.0+295.0*reveal+301.0*pull
+    let y=590.0-283.0*reveal+166.0*pull
+    let z=0.76+0.29*reveal-0.46*pull
+    if pull<1.0 {
+        v.push(skyline(t,0.0,274.0+600.0*pull+13.0*t))
+    }
+    if pull>0.0 {
+        let dx= -1205.0*(1.0-pull)
+        v.push("<g transform='translate($dx 0)'>")
+        v.push(halo(-128.0,473.0,801.0,"#ff7b32",1.3))
+        v.push(disc(-128.0,473.0,352.0,"#ff762c"))
+        v.push(disc(-128.0,473.0,326.0,"#ffcb36"))
+        v.push(disc(-128.0,473.0,296.0,"#fff195"))
+        for k in 0..19 {
+            let r=k.to_f32()*12.0+4.0*t
+            v.push("<path d='M0 -335Q73 -371 0 -389Q-61 -372 0 -326' fill='none' stroke='#ffad28' stroke-width='6' transform='translate(-128 473) rotate($r)'/>")
+        }
+        let earth=676.0+85.0*(1.0-pull)
+        v.push(halo(earth,473.0,357.0,"#2bcbff",1.0))
+        v.push(disc(earth,473.0,200.0,"#7ceaff"))
+        v.push(at("globe",earth,473.0,1.0,t*6.0))
+        let beam=ease(t,4.35,6.41)
+        for side in [-1.0f32,1.0f32] {
+            let h=473.0+side*209.0
+            let e=214.0+1116.0*beam
+            let ye=473.0+side*(209.0-198.0*std.f32.max(0.0,(e-713.0)/617.0))
+            let path=if e<713.0 {"M80 $h H$e"} else {"M80 $h H713L$e $ye"}
+            v.push("<path d='$path' fill='none' stroke='#fa5d32' stroke-opacity='.22' stroke-width='34'/><path d='$path' fill='none' stroke='#ff753e' stroke-width='10'/><path d='$path' fill='none' stroke='#ffec84' stroke-width='4'/>")
+            for j in 0..4 {
+                let k=frac(t*0.66+j.to_f32()/4.0)
+                let xx=121.0+1190.0*k
+                if xx<=e {v.push(at("spark",xx,473.0+side*(209.0-198.0*std.f32.max(0.0,(xx-713.0)/617.0)),0.41,24.0*t))}
+            }
+        }
+        v.push("</g>")
+    }
+    v.push(halo(x,y,398.0*z,"#ff4a38",1.3))
+    v.push(at("moon",x,y,z,1.8*t))
+    v.push(meteor(t-1.6,1548.0,25.0))
+    if pull<1.0 {
+        v.push("<g transform='translate(${-178.0*pull-13.0*t} ${770.0*pull})'>")
+        v.push(look(t,0.84+0.08*t))
+        v.push("<path d='M-200 854H2000V1200H-200Z' fill='#100c32'/>")
+        v.push(at("fern",67.0,796.0,1.34,-5.0))
+        v.push("</g>")
+    }
+    v
+}
+fn explorer(t:f32,x:f32,y:f32,z:f32) -> str {
+    let v="<g transform='translate($x $y) scale($z)'>"
+    let nod= -12.0-14.0*ease(t,5.3,7.8)+2.5*sin(t*1.72)
+    v.push("<ellipse cx='-116' cy='282' rx='220' ry='21' fill='#130f36'/><path d='M-39 141L-56 268M32 141L62 268' stroke='#b9b8ff' stroke-width='61'/><path d='M-92 271H-7M33 271H124' stroke='#452c80' stroke-width='39' stroke-linecap='round'/><rect x='-139' y='-4' width='132' height='166' rx='38' fill='#6654ae'/><rect x='-90' y='-21' width='182' height='216' rx='70' fill='#e8dcff'/><rect x='19' y='56' width='67' height='64' rx='15' fill='#6b5bbd'/><path d='M31 73H65' stroke='#ff8659' stroke-width='11'/><path d='M-62 49L-89 149' stroke='#b2a1ed' stroke-width='51' stroke-linecap='round'/><circle cx='-91' cy='165' r='29' fill='#f67352'/><g transform='rotate($nod)'><circle cy='-89' r='142' fill='#ffcb70'/><circle cx='-5' cy='-85' r='139' fill='#cabfff'/><circle cx='4' cy='-99' r='126' fill='#fff4c2'/><rect x='-41' y='-194' width='176' height='187' rx='79' fill='#3e3586'/><rect x='-30' y='-185' width='163' height='164' rx='74' fill='#161441'/><path d='M-23 -122Q-13 -193 68 -176L112 -157Q33 -159 -23 -81Z' fill='#5c5bca'/><path d='M96 -121A39 39 0 1 0 96 -53A37 37 0 0 1 96 -121' fill='#ffb45d'/><circle cx='-88' cy='-64' r='46' fill='#7665c5'/><circle cx='-88' cy='-64' r='32' fill='#ff8560'/></g>")
+    let hand=ease(t,6.1,7.35)
+    v.push("<g transform='translate(80 53) rotate(${-106.0*hand})'><path d='M0 0L48 105' stroke='#eee6ff' stroke-width='49' stroke-linecap='round'/><circle cx='49' cy='108' r='30' fill='#ff8955'/></g></g>")
+    v
+}
+
+fn vistas(t:f32) -> str {
+    let v=nebula(t)
+    let pull=ease(t,0.0,5.25)
+    let x=800.0+164.0*pull
+    let y=450.0-141.0*pull
+    let r=691.0-481.0*ease(t,0.0,4.04)
+    v.push(halo(x,y,2.17*r,"#ff4b32",1.75))
+    v.push(ring(x,y,r,t))
+    let a= -0.07-0.91*ease(t,0.36,9.0)
+    let xs=x+r*cos(a)
+    let ys=y+r*sin(a)
+    v.push(halo(xs,ys,159.0,"#ffa13e",1.8))
+    v.push(at("spark",xs,ys,1.43+0.14*sin(3.0*t),0.0))
+    v.push(meteor((t-5.0)*0.84,1014.0,49.0))
+    let k=1.0-pull
+    v.push("<g transform='translate(0 ${677.0*k})'><path d='M0 727L0 598L289 442L403 522L621 607L1012 575L1254 499L1572 401L1600 422V826Z' fill='#8476c6'/><path fill='#b598ed' d='M0 599L289 442L200 559L229 555L0 693ZM1091 578L1572 401L1410 514L1422 543Z'/><path d='M0 733L277 547L496 628L915 655L1250 542L1487 552L1600 465V912H0Z' fill='#4a459b'/><path d='M0 680Q460 585 949 701L1600 561V930H0Z' fill='url(#moonstone)'/>")
+    for i in 0..18 {
+        let j=i.to_f32()
+        let cx= -77.0+130.0*j+28.0*cos(j*4.0)-133.0*pull
+        let cy=762.0+52.0*sin(j*4.0)
+        let w=58.0+38.0*cos(1.7*j)
+        v.push("<ellipse cx='$cx' cy='$cy' rx='$w' ry='14' fill='#a396ec'/><ellipse cx='$cx' cy='${cy-7.0}' rx='$w' ry='14' fill='#534aab'/>")
+    }
+    v.push(explorer(t,326.0+93.0*pull,497.0,0.73))
+    v.push("<path d='M-50 917V705L149 776L340 830L911 890L1390 737L1600 690V930Z' fill='#2c256b'/><path d='M0 795L253 879L610 925H0ZM1051 912L1484 797L1600 729V915Z' fill='#161443'/></g>")
+    let pan=ease(t,7.3,11.93)
+    focus(v,800.0-91.0*pan,450.0+29.0*pan,1.0+0.152*pan)
+}

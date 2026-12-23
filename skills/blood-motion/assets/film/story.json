@@ -1,0 +1,14 @@
+[
+  {
+    "scene": "rooftop", "seconds": 3.6, "sound": "chime",
+    "line": "Why does the Moon turn red during a lunar eclipse?"
+  },
+  {
+    "scene": "rays", "seconds": 5.2, "sound": "sweep",
+    "line": "Earth blocks direct sunlight. But our atmosphere bends some red light into the shadow."
+  },
+  {
+    "scene": "moonwalk", "seconds": 7.6, "sound": "sparkle",
+    "line": "Imagine standing on the Moon. Around the dark Earth, you'd see the glow of every sunrise and sunset at once."
+  }
+]

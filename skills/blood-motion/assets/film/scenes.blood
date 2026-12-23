@@ -1,0 +1,21 @@
+namespace film
+
+// One function per shot. Progress p runs from zero to one over a cue.
+// The opening and diagram share the Moon, so orbit() continues across the cut.
+fn rooftop(p:f32) -> str { orbit(3.35*p) }
+fn rays(p:f32) -> str { orbit(3.35+4.81*p) }
+fn moonwalk(p:f32) -> str { vistas(9.46*p) }
+
+// Other starting points. Edit the artwork and motion to serve the new story.
+fn bicycle(p:f32) -> str { ride(4.76*p) }
+fn train(p:f32) -> str { viaduct(10.73*p) }
+fn vinyl(p:f32) -> str { record(2.51*p) }
+fn concert(p:f32) -> str { stage(8.63*p) }
+
+fn scene(t:f32) -> str {
+    let v=shot(t)
+    v.push(transition(t))
+    let a=ease(t,LENGTH-0.44,LENGTH)
+    if a>0.0 {v.push("<rect width='1600' height='900' fill='#0b0925' fill-opacity='$a'/>")}
+    v
+}

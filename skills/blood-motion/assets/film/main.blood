@@ -1,0 +1,48 @@
+namespace film
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
+    try { run(std.os.args())?; 0 } catch {
+        std.sys.IoError { .. } => 2,
+        _ => 1,
+    }
+}
+
+fn run(a: Vec<str>) needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, audio.Error, svg.Error, image.Error } {
+    if a.len() == 0 { return }
+    if a[0] == "score" { return score()? }
+    let defs = std.sys.Fs.read_text("art.svg")?
+    let scenery = std.sys.Fs.read_text("scenery.svg")?
+    let draft=a[0]=="draft"
+    let width=if draft {960u64} else {1920u64}
+    let height=if draft {540u64} else {1080u64}
+    for n in std.num.parse_u64(a[1])?..std.num.parse_u64(a[2])? {
+        let t = timeline.frame_to_ns(n,if draft {30} else {60}).to_f32() * 0.000000001
+        let shot = scene(t)
+        let doc = "<svg xmlns='http://www.w3.org/2000/svg' width='$width' height='$height' viewBox='0 0 1600 900'>$defs<defs>$scenery</defs>$shot</svg>"
+        let frame = svg.render(doc,width,height)?
+        // Guard against unpainted margins during camera moves.
+        for corner in [0u64,width-1,width*(height-1),width*height-1] {
+            if frame.pixels[4*corner+3] < 250 { fail std.Malformed { at:n } }
+        }
+        if a[0] == "still" {
+            std.sys.Fs.write("out/$n.png",image.png_encode(image.Image { w: 1920, h: 1080, pixels: move frame.pixels })?)?
+        } else { std.sys.Stdio.write_out(frame.pixels)? }
+    }
+}
+
+fn ease(t:f32, a:f32, b:f32) -> f32 { timeline.smoother((t-a)/(b-a)) }
+fn pop(t:f32) -> f32 {
+    if t <= 0.0 { return 0.0 }
+    motion.sample(motion.POP.enter,0.0,0.0,1.0,t*0.68).x
+}
+fn sin(t:f32) -> f32 { std.f32.sin(t) }
+fn cos(t:f32) -> f32 { std.f32.cos(t) }
+fn frac(t:f32) -> f32 { t - std.f32.floor(t) }
+fn at(id:str,x:f32,y:f32,s:f32,r:f32) -> str {
+    "<use href='#$id' transform='translate($x $y) rotate($r) scale($s)'/>"
+}
+
+test "camera rests at both ends" {
+    assert ease(-1.0,0.0,1.0) == 0.0
+    assert ease(2.0,0.0,1.0) == 1.0
+}

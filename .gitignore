@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+.blood/
+.venv/
+out/
+schedule.blood
+*.wav
+*.onnx
+*.bin
+.env*

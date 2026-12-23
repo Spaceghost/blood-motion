@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blood Motion"
+  short_description: "Animate original vector explainers in Blood"
+  default_prompt: "Use $blood-motion to make a narrated animated explainer with original vector scenes and export a verified MP4."

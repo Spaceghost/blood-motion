@@ -1,0 +1,258 @@
+namespace film
+
+// Arms and legs follow two rotating crank pins. Frame coordinates are relative to the pedals.
+fn rider(t:f32,x:f32,y:f32,z:f32) -> str {
+    let v="<g transform='translate($x $y) scale($z)'><ellipse cy='123' rx='211' ry='14' fill='#266786' fill-opacity='.53'/>"
+    let spin=7.1*t
+    for side in [-108.0f32,108.0f32] {
+        for i in 0..5 {
+            let a=spin*1.41+0.628319*i.to_f32()
+            let dx=76.0*cos(a)
+            let dy=76.0*sin(a)
+            v.push("<path d='M${side-dx} ${41.0-dy}l${dx*2.0} ${dy*2.0}' stroke='#ffe6b7' stroke-width='3'/>")
+        }
+    }
+    for i in 0..2 {
+        let a=spin+i.to_f32()*3.14159
+        let cx= -11.0+34.0*cos(a)
+        let cy=41.0+34.0*sin(a)
+        let knee=11.0+22.0*cos(a-0.8)
+        let h= -45.0+26.0*sin(a)
+        let leg=if i==0 {"#27174a"} else {"#393080"}
+        v.push("<path d='M-53 -95L$knee $h L$cx $cy' stroke='$leg' fill='none' stroke-linejoin='round' stroke-width='32'/><path d='M$cx $cy l21 3' stroke='#ff6c40' stroke-width='16' stroke-linecap='round'/>")
+        if i==0 {v.push(at("bike",0.0,0.0,1.0,0.0))}
+    }
+    let bounce=3.0*sin(2.0*spin)
+    v.push("<g transform='translate(-20 ${-181.0+bounce}) rotate(19) scale(.36)'><use href='#body'/></g>")
+    v.push("<path d='M-32 ${-147.0+bounce} Q-8 -104 79 -114' stroke='#ff9861' stroke-width='22' fill='none' stroke-linecap='round'/>")
+    v.push(at("head",-11.0,-203.0+bounce,0.407,4.0*sin(t*4.0)))
+    v.push(disc(15.0,-209.0+bounce,6.0,"#211a43"))
+    v.push("<path d='M-43 -182Q-96 ${-160.0+12.0*sin(t*13.0)} -161 -186L-121 -159Q-81 -155 -39 -171Z' fill='#ffbd30'/></g>")
+    v
+}
+
+fn meadow(t:f32,moveBy:f32) -> str {
+    let v=back("horizon")
+    v.push(disc(1228.0-0.019*moveBy,309.0,149.0,"#fff4ae"))
+    for j in 0..5 {
+        let q=j.to_f32()
+        v.push(at("cloud",2350.0*frac((q*481.0-12.0*t-0.03*moveBy)/2350.0)-370.0,253.0+90.0*sin(q*9.44),0.42+0.33*frac(q*0.362),0.0))
+    }
+    for i in 0..2 {
+        let k=i.to_f32()
+        for j in 0..8 {
+            let a=j.to_f32()
+            let x=3100.0*frac((a*406.0-moveBy*(0.095+0.12*k))/3100.0)-644.0
+            let y=281.0+60.0*sin(4.3*a)+166.0*k
+            let c=if i==0 {"#75bec2"} else {"#319e9a"}
+            v.push("<path d='M${x-490.0} 811L$x $y L${x+469.0} 802Z' fill='$c'/>")
+            if i==0 {v.push("<path d='M${x-84.0} ${y+92.0} L$x $y l81 90 -63 -33 -14 24 -28 -34Z' fill='#fff4c2'/>")}
+        }
+    }
+    v.push("<path d='M0 595Q712 414 1600 595V904H0Z' fill='#62c882'/>")
+    for j in 0..18 {
+        let k=j.to_f32()
+        let x=2160.0*frac((k*121.0-0.51*moveBy)/2160.0)-280.0
+        let y=555.0+48.0*cos(k*3.97)
+        v.push(at("pine",x,y,0.26+0.32*frac(k*0.381),0.0))
+    }
+    v.push("<path d='M0 604Q688 554 1600 636V906H0Z' fill='#27ab89'/><path d='M0 714H1600V846H0Z' fill='#ffe28c'/><path d='M0 766H1600V848H0Z' fill='#ffb468'/>")
+    for i in 0..13 {
+        let x=1800.0*frac((138.0*i.to_f32()-moveBy)/1800.0)-119.0
+        v.push("<rect x='$x' y='791' width='62' height='8' rx='4' fill='#ffee95'/>")
+    }
+    v
+}
+fn verge(t:f32,moveBy:f32) -> str {
+    let v="<path d='M0 875Q539 791 990 856T1620 840V944H0Z' fill='#135572'/>"
+    for i in 0..18 {
+        let j=i.to_f32()
+        let x=2048.0*frac((j*114.0-1.6*moveBy)/2048.0)-220.0
+        v.push(at("flower",x,844.0+28.0*sin(j*2.88),0.28+0.37*frac(j*1.62),14.0*sin(j*11.7+t*4.0)))
+    }
+    v
+}
+
+fn ride(u:f32) -> str {
+    let v=meadow(u,673.0*u)
+
+    let x=407.0+615.0*ease(u,-0.5,4.76)
+    let y=564.0+3.0*sin(u*14.2)
+    v.push(rider(u,x,y,1.57))
+    v.push(verge(u,673.0*u))
+    let z=1.0+0.72*(1.0-ease(u,0.0,2.4))+0.19*ease(u,3.6,4.9)
+    return focus(v,800.0+(x-800.0)*0.46*(1.0-ease(u,0.0,2.4)),450.0+166.0*(1.0-ease(u,0.0,2.8)),z)
+}
+
+
+fn viaduct(t:f32) -> str {
+    let u=t
+    let pull=ease(u,1.63,5.45)
+    let village=ease(t-8.28,-1.05,1.76)
+    let x=415.0+89.0*u+145.0*std.f32.max(0.0,u-3.54)
+    let pan=1.0-pull
+    let shift=-49.0*u
+    let v=back("twilight")
+    v.push(halo(1038.0,363.0,595.0,"#ff9974",1.3))
+    v.push(disc(1038.0,369.0,199.0,"#ffd76d"))
+    v.push(at("cloud",320.0+shift*0.24,222.0,0.87,0.0))
+    v.push(at("cloud",1572.0+shift*0.41,271.0,0.76,0.0))
+    v.push("<path fill='#b0558f' d='M0 640V345L333 179L615 343L834 295L1140 490L1362 204L1600 346V780Z'/><path d='M0 579L449 461L798 194L1193 485L1455 326L1600 442V904H0Z' fill='#594688'/><path fill='#ffb281' d='M510 412L798 194L1089 409L829 299L804 327L745 302Z'/><path d='M0 624L402 327L666 518L1173 321L1600 591V913H0Z' fill='#3c4680'/><path d='M0 538Q435 623 676 517T1123 493T1600 527V912H0Z' fill='#208388'/>")
+    for i in 0..31 {
+        let j=i.to_f32()
+        let pos=j*69.0-204.0+pan*103.0
+        v.push(at("pine",pos,492.0+46.0*sin(0.48*j)+28.0*cos(j*2.7),0.23+0.18*frac(5.47*j),0.0))
+    }
+    v.push("<path d='M0 611Q512 437 1114 590L1600 473V755H0Z' fill='#215a77'/>")
+    for i in 0..4 {
+        let j=i.to_f32()
+        v.push(at("home",638.0+j*118.0,421.0+25.0*cos(j*1.6),0.44+0.07*sin(j*4.3),0.0))
+    }
+    v.push(at("pine",877.0,427.0,0.46,0.0))
+    for k in 0..3 {
+        let j=k.to_f32()
+        v.push(at("block",j*93.0,414.0+41.0*sin(j*2.7),0.72,0.0))
+        v.push(at("block",1600.0-j*96.0,395.0+57.0*cos(j*2.6),0.88,0.0))
+    }
+    // Far water and arched bridge piers remain visible through each other.
+    v.push("<path fill='#33829b' d='M0 703H1600V914H0Z'/>")
+    for i in 0..27 {
+        let j=i.to_f32()
+        let xx=1670.0*frac(j*0.389+t*0.038)-74.0
+        v.push("<rect x='$xx' y='${770.0+98.0*frac(j*0.72)}' width='${62.0+41.0*sin(t+j)}' height='5' rx='2' fill='#73d8cb'/>")
+    }
+    for i in 0..8 {
+        let dx=228.0*i.to_f32()-99.0
+        v.push("<g transform='translate($dx 685)'><path d='M0 260V0H229V260H204V170C204 21 24 21 24 170V260Z' fill='#302354'/><path d='M15 242V170C15 8 213 8 213 170V241' stroke='#674784' stroke-width='11' fill='none'/><path d='M0 0H229V33H0Z' fill='#241744'/></g>")
+    }
+    v.push("<path d='M0 666H1600' stroke='#372454' stroke-width='32'/><path d='M0 666H1600' stroke='#ffa867' stroke-width='6'/>")
+    for i in 0..6 {
+        let j=i.to_f32()
+        let cx=x-207.0*j
+        let y=596.0+1.12*sin(23.0*u+j*0.98)
+        v.push(at(if i==0 {"engine"} else {"car"},cx,y,0.86,0.0))
+        for k in [-64.0f32,64.0f32] {
+            v.push(at("roller",cx+k,634.0,0.49,x*2.45))
+        }
+        let a=x*0.04276
+        v.push("<path d='M${cx-64.0+10.0*cos(a)} ${634.0+10.0*sin(a)}h128' stroke='#ee9059' stroke-width='7' stroke-linecap='round'/>")
+    }
+    v.push(halo(x+101.0,565.0,85.0,"#ffdd8e",1.3))
+    v.push("<path d='M${x+102.0} 557l289 -63v157l-289 -76Z' fill='#fffca4' fill-opacity='.21'/>")
+    for i in 0..16 {
+        let k=frac(u*0.54+i.to_f32()/16.0)
+        let xx=x+64.0-540.0*k
+        let yy=463.0-151.0*k-25.0*sin(k*7.0+u)
+        v.push("<circle cx='$xx' cy='$yy' r='${14.0+57.0*k}' fill='#ffe3b5' fill-opacity='${0.87*(1.0-k)}'/>")
+    }
+    for i in 0..8 {
+        let j=i.to_f32()
+        let xx=2350.0*frac(0.161*j-0.085*u)-265.0
+        v.push(at("pine",xx,990.0+89.0*sin(2.4*j),0.67+0.31*cos(j),0.0))
+    }
+    if village>0.0 {
+        for k in 0..14 {
+            let j=k.to_f32()/13.0
+            v.push(disc(816.0+131.0*sin(j*6.28),483.0+j*160.0,6.0*pop(t-8.28+0.18-j*0.81),"#ffe847"))
+        }
+    }
+    let zoom=1.035+1.38*pan+0.82*village
+    let cam=focus(v,800.0+(x-858.0)*pan,450.0+72.0*pan-19.0*village,zoom)
+    cam
+}
+
+
+
+fn record(u:f32) -> str {
+    let v=back("twilight")
+    let x=800.0
+    let y=450.0
+    v.push(disc(x,y,398.0,"#ffbe53"))
+    v.push(disc(x,y,385.0,"#101039"))
+    for i in 0..21 {
+        let r=171.0+9.7*i.to_f32()
+        v.push("<circle cx='800' cy='450' r='$r' fill='none' stroke='#352361' stroke-width='3'/>")
+    }
+    v.push("<path d='M800 450L502 208Q585 105 664 91L800 450L1098 692Q1015 795 936 809Z' fill='#7152a6' fill-opacity='.52'/>")
+    v.push(disc(x,y,162.0,"#fa526e"))
+    v.push(disc(x,y,145.0,"#ffac4f"))
+    v.push("<g color='#23154d'>")
+    v.push(at("note",x,y,0.82,u*178.0))
+    v.push("</g>")
+    v.push(disc(x,y,19.0,"#fff8c6"))
+    v.push("<g transform='translate(1323 118) rotate(${5.0+8.0*ease(u,0.0,1.52)})'><path d='M0 0V353L-84 456' stroke='#1b1a46' stroke-width='51' fill='none' stroke-linejoin='round'/><path d='M0 0V353L-84 456' stroke='#7c72c7' stroke-width='24' fill='none' stroke-linejoin='round'/><rect x='-139' y='385' width='92' height='151' rx='14' fill='#50dec5' transform='rotate(37 -93 460)'/><circle r='82' fill='#23174a'/><circle r='58' fill='#764ca6'/><circle r='31' fill='#ffd656'/></g>")
+    let z=1.0+1.9*(1.0-ease(u,0.0,1.28))+2.7*ease(u,2.0,2.52)
+    focus(v,800.0,450.0,z)
+}
+fn stage(t:f32) -> str {
+    let u=t
+    let live=ease(t-4.63,-0.64,0.94)
+    let empty=ease(t-8.73,0.46,2.3)
+    let beat=sin(u*6.07375)
+    let v=back("void")
+    let x=745.0-61.0*live
+    let y=550.0+11.0*beat
+    let col=if u<4.6 {"#6be3ff"} else {"#ff9b82"}
+    for i in 0..8 {
+        let j=i.to_f32()
+        let dx= -100.0+260.0*j
+        let cx=480.0+212.0*j+410.0*cos(u*1.1+j)
+        let alpha=0.052+0.073*live
+        let hue=if i%2==0 {"#76d4ff"} else {"#f043af"}
+        v.push("<path d='M$dx 0h46L${cx+245.0} 842H${cx-305.0}Z' fill='$hue' fill-opacity='$alpha'/>")
+    }
+    v.push(stars(u*2.9))
+    v.push(halo(803.0,448.0,645.0,col,0.57+live*0.49))
+    for k in 0..4 {
+        let p=frac(0.48*u+k.to_f32()*0.25)
+        v.push("<circle cx='772' cy='442' r='${209.0+590.0*p}' stroke='#ffdfa8' stroke-opacity='${0.32*live*(1.0-p)}' fill='none' stroke-width='6'/>")
+    }
+    for i in 0..2 {
+        let dx:f32=if i==0 {137.0} else {1458.0}
+        v.push("<rect x='${dx-137.0}' y='361' width='274' height='561' rx='23' fill='#161238' stroke='#553799' stroke-width='18'/>")
+        for j in 0..2 {
+            let h=517.0+242.0*j.to_f32()
+            v.push(disc(dx,h,114.0,"#443582"))
+            v.push(disc(dx,h,98.0,"#201544"))
+            v.push(disc(dx,h,68.0+12.0*beat*live,"#6e49ac"))
+            v.push(disc(dx,h,48.0+7.0*beat*live,"#352367"))
+        }
+    }
+    // A held note expands from the headphones to fill the whole stage.
+    for i in 0..16 {
+        let j=i.to_f32()
+        let k=frac(j*0.618+u*0.18)
+        let d=if i%2==0 {-1.0f32} else {1.0f32}
+        let hue=if i%3==0 {"#ffd151"} else if i%3==1 {"#6affdb"} else {"#ff789e"}
+        v.push("<g color='$hue'>")
+        v.push(at("note",800.0+d*(205.0+k*701.0),421.0+228.0*sin(5.5*k+j*3.1),sin(3.14159*k)*(0.27+live*0.34),j*111.0+36.0*t))
+        v.push("</g>")
+    }
+    v.push(at("body",x,y,1.31,-4.0))
+    v.push("<g transform='translate(${x+25.0} ${y-113.0}) rotate(${-8.0+7.0*beat})'><use href='#head'/><path d='M34 -6Q63 16 84 -11' stroke='#251747' stroke-width='10' stroke-linecap='round' fill='none'/><path d='M-110 -13C-176 -273 133 -230 149 -56' fill='none' stroke='#ff8e31' stroke-width='25'/><rect x='-148' y='-68' width='110' height='153' rx='44' fill='#ffb730'/><rect x='-158' y='-46' width='81' height='121' rx='34' fill='#f45353'/></g>")
+    let angle=63.0+3.0*beat
+    let strum=5.0*sin(t*24.295)
+    v.push("<path d='M${x+112.0} ${y+76.0} Q${x+199.0} ${y+218.0} ${x+265.0} ${y+71.0}' stroke='#f8824d' stroke-width='65' fill='none' stroke-linecap='round'/>")
+    v.push(at("guitar",x+115.0,y+141.0,0.98,angle))
+    v.push("<rect x='${x+237.0}' y='${y+34.0}' width='83' height='73' rx='33' fill='#ffae72'/><path d='M${x+265.0} ${y+44.0}l9 23M${x+285.0} ${y+44.0}l9 21' stroke='#eb794e' stroke-width='6' stroke-linecap='round'/>")
+    let handX=x-110.0+live*(189.0+strum*1.7)
+    let handY=y-139.0+live*(306.0+strum*6.1)
+    v.push("<path d='M${x-129.0} ${y+97.0} Q${x-229.0+101.0*live} ${y+166.0+96.0*live} $handX $handY' stroke='#fea060' stroke-width='58' fill='none' stroke-linecap='round'/><rect x='${handX-39.0}' y='${handY-42.0}' width='83' height='92' rx='38' fill='#ffc47d'/>")
+    let pull=ease(u,2.65,5.87)
+    let z=1.68-0.68*pull
+    v=focus(v,800.0-94.0*(1.0-pull),450.0-42.0*(1.0-pull),z)
+    for k in 0..14 {
+        let j=k.to_f32()
+        let xx=j*127.0-33.0
+        let h=1025.0-167.0*pull+38.0*sin(u*6.074+j*2.2)+256.0*empty
+        let dy=173.0+94.0*cos(j*2.1+t*3.1)
+        if k%3==1 {
+            v.push("<path d='M$xx ${h+72.0}l-76 -$dy' stroke='#100d33' stroke-width='42' stroke-linecap='round'/><circle cx='${xx-76.0}' cy='${h+72.0-dy}' r='33' fill='#100d33'/>")
+        }
+        v.push(disc(xx,h,92.0,"#100d33"))
+    }
+    if empty>0.0 {
+        v.push("<rect width='1600' height='900' fill='#0b0925' fill-opacity='${0.81*empty}'/>")
+    }
+    v
+}
